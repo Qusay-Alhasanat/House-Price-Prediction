@@ -2,7 +2,7 @@
 
 ## 📌 Project Overview
 
-This project aims to predict house prices using machine learning techniques.
+This project aims to predict house prices using Machine Learning techniques based on property characteristics and location information.
 
 The dataset contains housing information such as:
 
@@ -13,7 +13,7 @@ The dataset contains housing information such as:
 * House Condition
 * Waterfront Status
 * View Quality
-* Location Information
+* Property Location
 
 The objective is to build and compare multiple machine learning models to estimate house prices accurately and identify the factors that influence property values the most.
 
@@ -21,7 +21,7 @@ The objective is to build and compare multiple machine learning models to estima
 
 # 🎯 Business Problem
 
-House prices are influenced by many factors including location, size, condition, and neighborhood characteristics.
+House prices are influenced by multiple factors including location, size, condition, and neighborhood characteristics.
 
 Accurate house price prediction can help:
 
@@ -30,13 +30,15 @@ Accurate house price prediction can help:
 * Real estate companies analyze market trends
 * Investors identify potential opportunities
 
-This project focuses on developing a machine learning solution for predicting house prices based on available housing features.
+This project focuses on developing a machine learning solution capable of predicting house prices using available housing features.
 
 ---
 
 # 📊 Dataset Information
 
-Dataset Source: Kaggle
+### Dataset Source
+
+Kaggle Housing Dataset
 
 ### Original Dataset
 
@@ -65,13 +67,13 @@ Dataset Source: Kaggle
 
 # 🔍 Project Workflow
 
-The project was completed using a complete Data Science workflow:
+The project follows a complete end-to-end Data Science workflow:
 
 ## 1. Business Understanding
 
 * Defined project objectives
 * Identified prediction target
-* Understood real estate business context
+* Understood the real estate business context
 
 ---
 
@@ -84,23 +86,24 @@ Performed:
 * Statistical summaries
 * Feature exploration
 
-Key findings:
+### Key Findings
 
 * No missing values
 * Multiple numerical and categorical features
-* Target variable: house price
+* Target variable is house price
+* Presence of invalid and extreme values requiring investigation
 
 ---
 
 ## 3. Data Cleaning
 
-Several data quality issues were identified and addressed.
+Several data-quality issues were identified and addressed.
 
-### Removed:
+### Removed
 
 #### Invalid Records
 
-* Houses with price = 0
+* Houses with `price = 0`
 
 #### Extreme Outliers
 
@@ -109,7 +112,7 @@ Two highly suspicious properties were removed:
 * Price ≈ $12.9 Million
 * Price ≈ $26.5 Million
 
-These records showed unrealistic relationships between price and property characteristics and were treated as probable data-quality issues.
+These properties exhibited unrealistic relationships between house characteristics and selling price and were treated as probable data-quality issues.
 
 ---
 
@@ -137,49 +140,83 @@ Several new features were created to improve model performance.
 
 ### Created Features
 
-#### log_price
+#### Log Transformation
 
-Applied logarithmic transformation to reduce skewness.
+```python
+log_price = np.log1p(price)
+```
 
-#### house_age
+Applied logarithmic transformation to reduce target skewness and improve model stability.
 
-Calculated property age using:
+---
 
-house_age = year - yr_built
+#### House Age
 
-#### city_encoded
+```python
+house_age = sale_year - yr_built
+```
 
-Target-based encoding using average city price.
+Represents the age of the property at the time of sale.
 
-#### is_renovated
+---
 
-Binary indicator:
+#### City Encoding
+
+Target Encoding was applied to transform city information into a numerical feature.
+
+Each city was represented by its average house price calculated from the training set only.
+
+---
+
+#### Renovation Indicator
+
+```python
+is_renovated
+```
+
+Binary feature:
 
 * 1 = Renovated
 * 0 = Not Renovated
+
+---
 
 #### Date Features
 
 Extracted:
 
-* year
+* sale_year
 * month
+
+---
+
+## Data Leakage Prevention
+
+To ensure realistic model evaluation, Target Encoding was performed after the train-test split.
+
+City average prices were calculated using training data only and then applied to both training and testing sets.
+
+This prevents information leakage from the test set into the training process.
 
 ---
 
 # 🤖 Machine Learning Models
 
-Three models were trained and compared.
+Three regression models were trained and compared.
+
+---
 
 ## 1. Linear Regression
 
-Used as the baseline model.
+Baseline model.
 
 ### Results
 
-* MAE = 0.224
-* RMSE = 0.306
-* R² = 0.696
+| Metric | Value |
+| ------ | ----- |
+| MAE    | 0.226 |
+| RMSE   | 0.307 |
+| R²     | 0.693 |
 
 ---
 
@@ -187,9 +224,11 @@ Used as the baseline model.
 
 ### Results
 
-* MAE = 0.195
-* RMSE = 0.282
-* R² = 0.742
+| Metric | Value |
+| ------ | ----- |
+| MAE    | 0.193 |
+| RMSE   | 0.281 |
+| R²     | 0.744 |
 
 ---
 
@@ -199,9 +238,11 @@ Best performing model.
 
 ### Results
 
-* MAE = 0.188
-* RMSE = 0.269
-* R² = 0.765
+| Metric | Value |
+| ------ | ----- |
+| MAE    | 0.187 |
+| RMSE   | 0.266 |
+| R²     | 0.770 |
 
 ---
 
@@ -209,21 +250,21 @@ Best performing model.
 
 ## XGBoost Regressor
 
-Performance:
+### Performance
 
 | Metric | Value |
 | ------ | ----- |
-| MAE    | 0.188 |
-| RMSE   | 0.269 |
-| R²     | 0.765 |
+| MAE    | 0.187 |
+| RMSE   | 0.266 |
+| R²     | 0.770 |
 
-XGBoost achieved the highest predictive performance among all tested models.
+The model explains approximately 77% of the variance in house prices.
 
 ---
 
 # 📈 Feature Importance Analysis
 
-Using Random Forest Feature Importance:
+Feature importance was analyzed using Random Forest.
 
 ### Top Features
 
@@ -235,13 +276,17 @@ Using Random Forest Feature Importance:
 | 4    | house_age    |
 | 5    | yr_built     |
 
-### Key Insight
+---
+
+## Key Insight
 
 The most influential factors affecting house prices were:
 
 * Property size
 * Location
 * Property age
+
+Living area and location together account for the majority of the model's predictive power.
 
 ---
 
@@ -267,6 +312,10 @@ Tree-based models outperformed Linear Regression.
 
 XGBoost delivered the best overall results.
 
+### Insight 6
+
+Data quality and feature engineering contributed more to performance improvements than changing algorithms alone.
+
 ---
 
 # 🛠 Technologies Used
@@ -284,19 +333,16 @@ XGBoost delivered the best overall results.
 
 # 📂 Project Structure
 
+```text
 House_Price_Prediction/
 
 ├── data/
-
 ├── notebooks/
-
 ├── images/
-
 ├── README.md
-
 ├── requirements.txt
-
 └── model_results.md
+```
 
 ---
 
@@ -307,6 +353,7 @@ Future improvements planned:
 * Cross Validation
 * Hyperparameter Tuning
 * Advanced Feature Engineering
+* Feature Selection
 * Additional Model Experiments
 * Improved Location Encoding
 * Model Optimization
@@ -335,6 +382,13 @@ Through this project I practiced:
 * Model Evaluation
 * Residual Analysis
 * Feature Importance Analysis
+* Data Leakage Prevention
 * Machine Learning Workflow Design
 
-This project represents a complete end-to-end Machine Learning pipeline for a real-world regression problem.
+---
+
+# ✅ Final Result
+
+This project successfully developed a reliable machine learning solution for house price prediction while following a complete end-to-end Data Science workflow.
+
+The project serves as Version 1 of a larger roadmap that will continue with model optimization, validation, and deployment in future versions.
